@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Control de EL BUEN GUSTO SV</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  :root {
+    --color-principal: #0078ff;
+    --color-fondo: #0f172a;
+    --color-card: #1e293b;
+    --color-texto: #f1f5f9;
+    --color-secundario: #38bdf8;
+    --color-borde: #334155;
+  }
+
+  body {
+    font-family: 'Poppins', sans-serif;
+    background-color: var(--color-fondo);
+    color: var(--color-texto);
+    margin: 0;
+    padding: 20px;
+  }
+
+  h1 {
+    text-align: center;
+    color: var(--color-secundario);
+    margin-bottom: 10px;
+  }
+
+  .mes-select {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;
+    gap: 10px;
+  }
+
+  select {
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid var(--color-borde);
+    background-color: var(--color-card);
+    color: var(--color-texto);
+    font-size: 14px;
+  }
+
+  .contenedor {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: center;
+  }
+
+  section {
+    background: var(--color-card);
+    padding: 20px;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 500px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.3);
+  }
+
+  h2 {
+    color: var(--color-secundario);
+    border-bottom: 1px solid var(--color-borde);
+    padding-bottom: 8px;
+  }
+
+  input, button {
+    padding: 10px;
+    margin: 6px 4px;
+    border-radius: 10px;
+    border: 1px solid var(--color-borde);
+    background-color: #0f172a;
+    color: var(--color-texto);
+    font-size: 14px;
+  }
+
+  button {
+    background: var(--color-principal);
+    cursor: pointer;
+    border: none;
+    transition: 0.2s;
+  }
+
+  button:hover {
+    background: var(--color-secundario);
+    color: #000;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+  }
+
+  th, td {
+    border: 1px solid var(--color-borde);
+    padding: 8px;
+    text-align: center;
+  }
+
+  th {
+    background-color: var(--color-principal);
+    color: white;
+  }
+
+  td button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 18px;
+  }
+
+  td button:hover {
+    color: var(--color-secundario);
+  }
+
+  .total {
+    font-weight: bold;
+    text-align: right;
+    margin-top: 10px;
+    color: var(--color-secundario);
+  }
+
+  #graficas {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+    max-width: 1100px;
+    margin: 30px auto;
+  }
+
+  .grafica {
+    background: var(--color-card);
+    padding: 20px;
+    border-radius: 16px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.3);
+  }
+
+  canvas {
+    width: 100% !important;
+    height: 350px !important;
+  }
+
+  @media (max-width: 600px) {
+    section {
+      width: 100%;
+    }
+  }
+</style>
+</head>
+<body>
+
+<h1>📊 Control de Negocio Mensual - EL BUEN GUSTO SV</h1>
+
+<div class="mes-select">
+  <label for="mes">Seleccionar mes:</label>
+  <select id="mes" onchange="cambiarMes()">
+    <option value="2025-11">Noviembre 2025</option>
+    <option value="2025-12">Diciembre 2025</option>
+    <option value="2026-01">Enero 2026</option>
+    <option value="2026-02">Febrero 2026</option>
+    <option value="2026-03">Marzo 2026</option>
+    <option value="2026-04">Abril 2026</option>
+    <option value="2026-05">Mayo 2026</option>
+    <option value="2026-06">Junio 2026</option>
+    <option value="2026-07">Julio 2026</option>
+    <option value="2026-08">Agosto 2026</option>
+    <option value="2026-09">Septiembre 2026</option>
+    <option value="2026-10">Octubre 2026</option>
+    <option value="2026-11">Noviembre 2026</option>
+    <option value="2026-12">Diciembre 2026</option>
+  </select>
+</div>
+
+<div class="contenedor">
+  <!-- GASTOS -->
+  <section id="gastos">
+    <h2>🧾 Gastos</h2>
+    <input type="date" id="fechaGasto">
+    <input type="text" id="descripcionGasto" placeholder="Descripción (ej: Gaseosas)">
+    <input type="number" id="montoGasto" placeholder="Monto ($)">
+    <button onclick="agregarGasto()">Agregar</button>
+
+    <table id="tablaGastos">
+      <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>Descripción</th>
+          <th>Monto</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <div class="total" id="totalGastos">Total: $0</div>
+  </section>
+
+  <!-- VENTAS -->
+  <section id="ventas">
+    <h2>💰 Ventas</h2>
+    <input type="date" id="fechaVenta">
+    <input type="number" id="montoVenta" placeholder="Monto ($)">
+    <button onclick="agregarVenta()">Agregar</button>
+
+    <table id="tablaVentas">
+      <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>Monto</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <div class="total" id="totalVentas">Total: $0</div>
+  </section>
+</div>
+
+<!-- GRAFICAS -->
+<div id="graficas">
+  <div class="grafica">
+    <h2 style="text-align:center;">📊 Totales del Mes: Gastos vs Ventas</h2>
+    <canvas id="graficaTotales"></canvas>
+  </div>
+
+  <div class="grafica">
+    <h2 style="text-align:center;">📅 Evolución Diaria</h2>
+    <canvas id="graficaDiaria"></canvas>
+  </div>
+
+  <div class="grafica">
+    <h2 style="text-align:center;">💵 Ganancia Diaria (Ventas - Gastos)</h2>
+    <canvas id="graficaGanancia"></canvas>
+  </div>
+</div>
+
+<script>
+  let mesActual = document.getElementById('mes').value;
+  let datos = JSON.parse(localStorage.getItem('controlNegocio')) || {};
+
+  if (!datos[mesActual]) datos[mesActual] = { gastos: [], ventas: [] };
+
+  let graficaTotales, graficaDiaria, graficaGanancia;
+
+  function guardarDatos() {
+    localStorage.setItem('controlNegocio', JSON.stringify(datos));
+  }
+
+  function cambiarMes() {
+    mesActual = document.getElementById('mes').value;
+    if (!datos[mesActual]) datos[mesActual] = { gastos: [], ventas: [] };
+    renderizarTablas();
+  }
+
+  function renderizarTablas() {
+    const gastos = datos[mesActual].gastos;
+    const ventas = datos[mesActual].ventas;
+
+    const cuerpoGastos = document.querySelector("#tablaGastos tbody");
+    cuerpoGastos.innerHTML = "";
+    let totalG = 0;
+
+    gastos.forEach((g, i) => {
+      totalG += parseFloat(g.monto);
+      cuerpoGastos.innerHTML += `
+        <tr>
+          <td>${g.fecha}</td>
+          <td>${g.descripcion}</td>
+          <td>$${parseFloat(g.monto).toFixed(2)}</td>
+          <td>
+            <button onclick="editarGasto(${i})">✏️</button>
+            <button onclick="eliminarGasto(${i})">🗑️</button>
+          </td>
+        </tr>`;
+    });
+    document.getElementById("totalGastos").textContent = `Total: $${totalG.toFixed(2)}`;
+
+    const cuerpoVentas = document.querySelector("#tablaVentas tbody");
+    cuerpoVentas.innerHTML = "";
+    let totalV = 0;
+
+    ventas.forEach((v, i) => {
+      totalV += parseFloat(v.monto);
+      cuerpoVentas.innerHTML += `
+        <tr>
+          <td>${v.fecha}</td>
+          <td>$${parseFloat(v.monto).toFixed(2)}</td>
+          <td>
+            <button onclick="editarVenta(${i})">✏️</button>
+            <button onclick="eliminarVenta(${i})">🗑️</button>
+          </td>
+        </tr>`;
+    });
+    document.getElementById("totalVentas").textContent = `Total: $${totalV.toFixed(2)}`;
+
+    actualizarGraficas();
+  }
+
+  function agregarGasto() {
+    const fecha = document.getElementById('fechaGasto').value;
+    const descripcion = document.getElementById('descripcionGasto').value;
+    const monto = document.getElementById('montoGasto').value;
+    if (!fecha || !descripcion || !monto) return alert("Completa todos los campos.");
+
+    datos[mesActual].gastos.push({ fecha, descripcion, monto });
+    guardarDatos();
+    renderizarTablas();
+    document.getElementById('fechaGasto').value = "";
+    document.getElementById('descripcionGasto').value = "";
+    document.getElementById('montoGasto').value = "";
+  }
+
+  function eliminarGasto(i) {
+    datos[mesActual].gastos.splice(i, 1);
+    guardarDatos();
+    renderizarTablas();
+  }
+
+  function editarGasto(i) {
+    const nuevoMonto = prompt("Nuevo monto:", datos[mesActual].gastos[i].monto);
+    if (nuevoMonto) {
+      datos[mesActual].gastos[i].monto = nuevoMonto;
+      guardarDatos();
+      renderizarTablas();
+    }
+  }
+
+  function agregarVenta() {
+    const fecha = document.getElementById('fechaVenta').value;
+    const monto = document.getElementById('montoVenta').value;
+    if (!fecha || !monto) return alert("Completa todos los campos.");
+
+    datos[mesActual].ventas.push({ fecha, monto });
+    guardarDatos();
+    renderizarTablas();
+    document.getElementById('fechaVenta').value = "";
+    document.getElementById('montoVenta').value = "";
+  }
+
+  function eliminarVenta(i) {
+    datos[mesActual].ventas.splice(i, 1);
+    guardarDatos();
+    renderizarTablas();
+  }
+
+  function editarVenta(i) {
+    const nuevoMonto = prompt("Nuevo monto:", datos[mesActual].ventas[i].monto);
+    if (nuevoMonto) {
+      datos[mesActual].ventas[i].monto = nuevoMonto;
+      guardarDatos();
+      renderizarTablas();
+    }
+  }
+
+  function agruparPorFecha(arr) {
+    return arr.reduce((acc, item) => {
+      if (!acc[item.fecha]) acc[item.fecha] = 0;
+      acc[item.fecha] += parseFloat(item.monto);
+      return acc;
+    }, {});
+  }
+
+  function actualizarGraficas() {
+    const gastos = datos[mesActual].gastos;
+    const ventas = datos[mesActual].ventas;
+
+    const totalGastos = gastos.reduce((acc, g) => acc + parseFloat(g.monto), 0);
+    const totalVentas = ventas.reduce((acc, v) => acc + parseFloat(v.monto), 0);
+
+    // Gráfica Totales
+    const ctx1 = document.getElementById('graficaTotales').getContext('2d');
+    if (graficaTotales) graficaTotales.destroy();
+    graficaTotales = new Chart(ctx1, {
+      type: 'bar',
+      data: {
+        labels: ['Gastos', 'Ventas'],
+        datasets: [{
+          label: `Totales de ${mesActual}`,
+          data: [totalGastos, totalVentas],
+          backgroundColor: ['#ef4444', '#22c55e']
+        }]
+      },
+      options: { plugins: { legend: { labels: { color: '#fff' } } },
+                 scales: { y: { beginAtZero: true, ticks: { color: '#fff' } },
+                           x: { ticks: { color: '#fff' } } } }
+    });
+
+    // Gráfica diaria
+    const gastosPorDia = agruparPorFecha(gastos);
+    const ventasPorDia = agruparPorFecha(ventas);
+    const fechas = Array.from(new Set([...Object.keys(gastosPorDia), ...Object.keys(ventasPorDia)])).sort();
+
+    const dataGastos = fechas.map(f => gastosPorDia[f] || 0);
+    const dataVentas = fechas.map(f => ventasPorDia[f] || 0);
+
+    const ctx2 = document.getElementById('graficaDiaria').getContext('2d');
+    if (graficaDiaria) graficaDiaria.destroy();
+    graficaDiaria = new Chart(ctx2, {
+      type: 'line',
+      data: {
+        labels: fechas,
+        datasets: [
+          { label: 'Gastos', data: dataGastos, borderColor: '#ef4444', tension: 0.3 },
+          { label: 'Ventas', data: dataVentas, borderColor: '#22c55e', tension: 0.3 }
+        ]
+      },
+      options: { plugins: { legend: { labels: { color: '#fff' } } },
+                 scales: { y: { beginAtZero: true, ticks: { color: '#fff' } },
+                           x: { ticks: { color: '#fff' } } } }
+    });
+
+    // Gráfica ganancia diaria
+    const dataGanancia = fechas.map(f => (ventasPorDia[f] || 0) - (gastosPorDia[f] || 0));
+    const ctx3 = document.getElementById('graficaGanancia').getContext('2d');
+    if (graficaGanancia) graficaGanancia.destroy();
+    graficaGanancia = new Chart(ctx3, {
+      type: 'bar',
+      data: {
+        labels: fechas,
+        datasets: [{
+          label: 'Ganancia',
+          data: dataGanancia,
+          backgroundColor: dataGanancia.map(v => v >= 0 ? '#22c55e' : '#ef4444')
+        }]
+      },
+      options: { plugins: { legend: { labels: { color: '#fff' } } },
+                 scales: { y: { beginAtZero: true, ticks: { color: '#fff' } },
+                           x: { ticks: { color: '#fff' } } } }
+    });
+  }
+
+  renderizarTablas();
+</script>
+</body>
+</html>
